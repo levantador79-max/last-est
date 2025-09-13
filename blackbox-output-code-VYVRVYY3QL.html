@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Presente Especial</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 0 10px;
+      text-align: center;
+      background: #f9f9f9;
+      color: #333;
+    }
+    #message {
+      font-size: 1.2em;
+      margin-bottom: 20px;
+      white-space: pre-wrap;
+    }
+    #carousel {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto 20px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      background: #fff;
+      height: 360px;
+    }
+    #carousel img, #carousel iframe {
+      width: 100%;
+      height: 100%;
+      display: none;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+    #carousel img.active, #carousel iframe.active {
+      display: block;
+    }
+    #carousel-controls {
+      margin-top: 10px;
+    }
+    #carousel-controls button {
+      padding: 8px 12px;
+      margin: 0 5px;
+      font-size: 1em;
+      cursor: pointer;
+      border: none;
+      background-color: #007BFF;
+      color: white;
+      border-radius: 4px;
+      transition: background-color 0.3s ease;
+    }
+    #carousel-controls button:hover {
+      background-color: #0056b3;
+    }
+    audio {
+      width: 100%;
+      outline: none;
+      margin-bottom: 20px;
+      border-radius: 4px;
+    }
+    #timer {
+      font-size: 1.1em;
+      margin-bottom: 20px;
+      font-weight: bold;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="message"></div>
+
+  <div id="timer">Sendo feliz há: --:--:--</div>
+
+  <div id="carousel"></div>
+  <div id="carousel-controls">
+    <button id="prevBtn" aria-label="Imagem anterior">Anterior</button>
+    <button id="nextBtn" aria-label="Próxima imagem">Próximo</button>
+  </div>
+
+  <audio id="audio" controls autoplay loop></audio>
+
+  <script>
+    // Dados incorporados do JSON, com link de música corrigido para Google Drive direto
+    const data = {
+      "message": "Pequena, ainda não consigo te fazer as melhores surpresas, então pensei em algo simples que você poderia gostar. Espero que esse simples presente possa trazer um sorriso ao seu rosto e relembrar os bons momentos que vivemos até aqui. Te Amo Pequena 🥰",
+      "startDate": "2025-09-12T00:00:00.000Z",
+      "media": [
+        {
+          "type": "image",
+          "url": "https://i.imgur.com/WC23a1h.jpg",
+          "name": "Imagem 1"
+        },
+        {
+          "type": "image",
+          "url": "https://i.imgur.com/rTxDibI.jpg",
+          "name": "Imagem 2"
+        },
+        {
+          "type": "image",
+          "url": "https://i.imgur.com/GariOt5.jpg",
+          "name": "Imagem 3"
+        },
+        {
+          "type": "video",
+          "url": "https://player.vimeo.com/video/1118216334",
+          "name": "Boomerang"
+        }
+      ],
+      "musicUrl": "https://docs.google.com/uc?export=download&id=1-UqqqSFE5CZNYf6c3iof3LDQf-lfCoMw"
+    };
+
+    // Exibir mensagem
+    document.getElementById('message').textContent = data.message;
+
+    // Timer progressivo desde startDate
+    const timerElem = document.getElementById('timer');
+    const startDate = new Date(data.startDate);
+
+    function updateTimer() {
+      const now = new Date();
+      let diff = now - startDate;
+
+      if(diff < 0) {
+        timerElem.textContent = "A data ainda não chegou.";
+        return;
+      }
+
+      const seconds = Math.floor(diff / 1000) % 60;
+      const minutes = Math.floor(diff / (1000 * 60)) % 60;
+      const hours = Math.floor(diff / (1000 * 60 * 60)) % 24;
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+      timerElem.textContent = `Sendo feliz há: ${days}d ${String(hours).padStart(2,'0')}h:${String(minutes).padStart(2,'0')}m:${String(seconds).padStart(2,'0')}s`;
+    }
+    updateTimer();
+    setInterval(updateTimer, 1000);
+
+    // Carrossel com imagens e vídeo (boomerang)
+    const carousel = document.getElementById('carousel');
+    const mediaItems = [];
+
+    data.media.forEach(item => {
+      if(item.type === 'image') {
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.alt = item.name || '';
+        img.style.objectFit = 'contain';
+        carousel.appendChild(img);
+        mediaItems.push({element: img, duration: 3000});
+      }
+    });
+
+    const videoItem = data.media.find(m => m.type === 'video');
+    if(videoItem) {
+      const iframe = document.createElement('iframe');
+      iframe.src = videoItem.url + "?autoplay=1&loop=1&muted=1&background=1";
+      iframe.frameBorder = '0';
+      iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.style.borderRadius = '8px';
+      carousel.appendChild(iframe);
+      mediaItems.push({element: iframe, duration: 5000});
+    }
+
+    let currentIndex = 0;
+    mediaItems[currentIndex].element.classList.add('active');
+
+    function showItem(index) {
+      mediaItems.forEach((item, i) => {
+        if(i === index) {
+          item.element.classList.add('active');
+        } else {
+          item.element.classList.remove('active');
+        }
+      });
+    }
+
+    document.getElementById('prevBtn').addEventListener('
